@@ -88,6 +88,7 @@ import { postVsPayoneer } from "@/content/blog/hover-vs-paypal-payoneer-for-free
 import { postInvoiceInternational } from "@/content/blog/how-to-invoice-an-international-client";
 import { postPaymentMistakes } from "@/content/blog/mistakes-that-delay-international-client-payments";
 import { postCameroonWeekOne } from "@/content/blog/how-freelancers-in-cameroon-get-paid-week-one";
+import { postPaymentsGotSlower } from "@/content/blog/international-payments-got-slower-2026";
 
 const posts: BlogPost[] = [
   postGetPaidAfrica,
@@ -97,6 +98,7 @@ const posts: BlogPost[] = [
   postInvoiceInternational,
   postPaymentMistakes,
   postCameroonWeekOne,
+  postPaymentsGotSlower,
 ];
 
 export function getAllPosts(): BlogPost[] {
