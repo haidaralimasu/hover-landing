@@ -89,6 +89,7 @@ import { postInvoiceInternational } from "@/content/blog/how-to-invoice-an-inter
 import { postPaymentMistakes } from "@/content/blog/mistakes-that-delay-international-client-payments";
 import { postCameroonWeekOne } from "@/content/blog/how-freelancers-in-cameroon-get-paid-week-one";
 import { postPaymentsGotSlower } from "@/content/blog/international-payments-got-slower-2026";
+import { postUpworkWithdrawal } from "@/content/blog/upwork-withdrawal-fees-nigeria-ghana-kenya-2026";
 
 const posts: BlogPost[] = [
   postGetPaidAfrica,
@@ -99,6 +100,7 @@ const posts: BlogPost[] = [
   postPaymentMistakes,
   postCameroonWeekOne,
   postPaymentsGotSlower,
+  postUpworkWithdrawal,
 ];
 
 export function getAllPosts(): BlogPost[] {
