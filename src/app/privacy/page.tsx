@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="November 4, 2026">
+    <LegalPage title="Privacy Policy" updated="November 27, 2026">
       <section>
         <p>
           This Privacy Policy explains how {siteConfig.name} (&ldquo;we&rdquo;,
@@ -49,9 +49,12 @@ export default function PrivacyPage() {
             status and a reference to the provider&rsquo;s session. Didit and
             Bridge store the face data on their secure servers for the period
             required by law (generally 5 years after your account is
-            closed), and then delete it. Face data is never sold, used for advertising, or shared with
-            anyone else. You can ask us to delete your verification data at
-            any time by emailing tech@hover.money.
+            closed), and then delete it. Face data is never sold or used for
+            advertising. It is shared only with our payout partner and with
+            authorities, as described under &ldquo;Payout partners and
+            compliance requests&rdquo; below. You can ask us to delete your
+            verification data by emailing tech@hover.money; we will delete it
+            once the retention period required by law has ended.
           </li>
           <li>
             <strong>Wallet address</strong> — a blockchain address generated
@@ -125,11 +128,38 @@ export default function PrivacyPage() {
         <p>
           We share only what each service needs to work: Privy (sign-in and
           your account wallet), Bridge (bank transfers in and out, including
-          the identity checks they require), Didit (identity verification), Google
+          the identity checks they require), Didit (identity verification and
+          transaction screening), Yellow Card (cash-out to local bank and
+          mobile money accounts), Google
           Firebase (phone-number verification codes), Expo (push
           notifications), Resend (email) and our hosting providers. They
           process this data on our behalf and are not allowed to use it for
           their own purposes.
+        </p>
+      </section>
+
+      <section>
+        <h2>Payout partners and compliance requests</h2>
+        <p>
+          When you cash out to a local bank or mobile money account, the
+          payout is made by our payout partner, Yellow Card. To make the
+          payout and meet its own legal obligations, we share with Yellow Card
+          your name, your verified identity details, the details of the
+          account you are paying out to, and the details of the transaction.
+        </p>
+        <p>
+          Yellow Card may also ask us for your full identity verification
+          (KYC) records, for example during a compliance review, an audit or
+          a request from a regulator. These records include your ID document
+          images, selfie and liveness results, the details read from your ID,
+          screening results and the history of verification decisions. If
+          you have used cash-out, we will provide these records to Yellow
+          Card when it asks for them for these purposes. Yellow Card uses
+          them only to meet its legal and regulatory obligations.
+        </p>
+        <p>
+          We may also share your information with regulators, law
+          enforcement or other authorities when the law requires us to.
         </p>
       </section>
 
@@ -178,7 +208,9 @@ export default function PrivacyPage() {
         <p>
           We keep your account and transaction data for as long as your
           account is active, and for a period after closure as required to
-          meet legal, tax, or fraud-prevention obligations. Data is
+          meet legal, tax, or fraud-prevention obligations. Identity
+          verification (KYC) records are kept for 5 years after your account
+          is closed, then deleted. Data is
           transmitted over encrypted connections, wallet keys are held by
           Privy&rsquo;s secure key infrastructure (never on our servers), and
           server-side access is limited to those who need it.
