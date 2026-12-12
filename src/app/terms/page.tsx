@@ -96,6 +96,15 @@ export default function TermsPage() {
       </section>
 
       <section>
+        <h2>Third-party data</h2>
+        <p>
+          Place names from{" "}
+          <a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer">GeoNames</a>, licensed under{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+        </p>
+      </section>
+
+      <section>
         <h2>Disclaimers &amp; limitation of liability</h2>
         <p>
           The app and site are provided &ldquo;as is&rdquo; without
