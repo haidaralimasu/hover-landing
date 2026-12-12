@@ -19,6 +19,7 @@ export function CookieConsent() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only after hydration, intentional (pre-existing)
     setMounted(true);
     if (getConsent() === null) setOpen(true);
     const onOpen = () => setOpen(true);

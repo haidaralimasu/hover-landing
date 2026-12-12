@@ -34,6 +34,7 @@ function FlagChip({ xml, name }: { xml: string; name: string }) {
  */
 export function FlagMarquee({ seconds = 38 }: { seconds?: number }) {
   const [animated, setAnimated] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only after hydration, intentional (pre-existing)
   useEffect(() => setAnimated(true), []);
 
   const xmls = animated ? [...FLAG_XMLS, ...FLAG_XMLS] : FLAG_XMLS;

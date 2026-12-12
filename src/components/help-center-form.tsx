@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Loader2, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -62,6 +62,12 @@ export function HelpCenterForm({ className }: { className?: string }) {
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<FieldErrors>({});
+  // Anti-spam (help-spam H3/H4): a trap field people never see, and how long the form was open.
+  const [company, setCompany] = useState("");
+  const openedAt = useRef<number | null>(null);
+  useEffect(() => {
+    openedAt.current = Date.now(); // from when the form appears, not first focus (autofill-safe)
+  }, []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -80,7 +86,13 @@ export function HelpCenterForm({ className }: { className?: string }) {
       const res = await fetch("/api/help", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, message }),
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+          company,
+          elapsed: openedAt.current === null ? 0 : Date.now() - openedAt.current,
+        }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
 
@@ -123,7 +135,25 @@ export function HelpCenterForm({ className }: { className?: string }) {
     "h-14 w-full rounded-[var(--radius-input)] border bg-surface px-5 text-base text-ink placeholder:text-ink-3 outline-none transition-colors duration-150";
 
   return (
-    <form onSubmit={onSubmit} noValidate className={cn("flex w-full flex-col gap-5", className)}>
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className={cn("flex w-full flex-col gap-5", className)}
+    >
+      {/* Trap for bots: off-screen, skipped by keyboard and screen readers. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label>
+          Company
+          <input
+            type="text"
+            name="company"
+            tabIndex={-1}
+            autoComplete="off"
+            value={company}
+            onChange={(e) => setCompany(e.target.value)}
+          />
+        </label>
+      </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor={nameId} className="sr-only">

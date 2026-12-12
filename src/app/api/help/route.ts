@@ -1,5 +1,7 @@
+import { checkBotId } from "botid/server";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { overLimit } from "@/lib/help-limits";
 
 // Runs on the Node.js runtime, matching the other mail-sending route (notify).
 export const runtime = "nodejs";
@@ -11,7 +13,25 @@ const FROM = process.env.NOTIFY_FROM ?? "Hover <noreply@hover.money>";
 const HELP_TO = process.env.HELP_CENTER_TO ?? "tech@hover.money";
 const MAX_LEN = 4000;
 
-type Body = { name?: unknown; email?: unknown; message?: unknown };
+type Body = { name?: unknown; email?: unknown; message?: unknown; company?: unknown; elapsed?: unknown };
+
+// Anti-abuse (docs/pipeline/help-spam/SPEC.md, founder 2026-12-12).
+const MIN_FILL_MS = 2000; // from page load: nobody reads, types and sends a message faster
+const LINK_IN_NAME = /https?:|:\/\/|www\.|[<>]/i;
+const LINK = /https?:\/\/|www\./gi;
+const MAX_LINKS = 2;
+
+// Same-origin: the page that posts must be ours. Blocks cross-site posts and bare scripts (which send no Origin).
+function sameOrigin(request: Request) {
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!origin || !host) return false;
+  try {
+    return origin === `https://${host}` || (process.env.NODE_ENV !== "production" && origin === `http://${host}`);
+  } catch {
+    return false;
+  }
+}
 
 function escapeHtml(s: string) {
   return s
@@ -22,6 +42,14 @@ function escapeHtml(s: string) {
 }
 
 export async function POST(request: Request) {
+  if (!sameOrigin(request)) {
+    return NextResponse.json({ error: "Request refused." }, { status: 403 });
+  }
+  const { isBot } = await checkBotId();
+  if (isBot) {
+    return NextResponse.json({ error: "Request refused." }, { status: 403 });
+  }
+
   let body: Body;
   try {
     body = (await request.json()) as Body;
@@ -33,7 +61,13 @@ export async function POST(request: Request) {
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const message = typeof body.message === "string" ? body.message.trim() : "";
 
-  if (!name || name.length > 120) {
+  // Trap field (hidden from people) filled, or sent faster than anyone can type: pretend it worked, send nothing.
+  const elapsed = typeof body.elapsed === "number" ? body.elapsed : 0;
+  if ((typeof body.company === "string" && body.company.trim()) || elapsed < MIN_FILL_MS) {
+    return NextResponse.json({ ok: true }, { status: 201 });
+  }
+
+  if (!name || name.length > 120 || LINK_IN_NAME.test(name)) {
     return NextResponse.json({ error: "Please enter your name." }, { status: 422 });
   }
   if (!EMAIL_RE.test(email) || email.length > 254) {
@@ -42,10 +76,24 @@ export async function POST(request: Request) {
       { status: 422 }
     );
   }
+  if ((message.match(LINK) ?? []).length > MAX_LINKS) {
+    return NextResponse.json(
+      { error: `Please include at most ${MAX_LINKS} links.` },
+      { status: 422 }
+    );
+  }
   if (!message || message.length > MAX_LEN) {
     return NextResponse.json(
       { error: `Please enter a message (up to ${MAX_LEN} characters).` },
       { status: 422 }
+    );
+  }
+
+  const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  if (overLimit(`ip:${ip}`, 3, 10 * 60_000) || overLimit(`email:${email}`, 3, 24 * 60 * 60_000)) {
+    return NextResponse.json(
+      { error: "Too many messages. Please try again later." },
+      { status: 429 }
     );
   }
 
@@ -95,15 +143,16 @@ export async function POST(request: Request) {
       to: email,
       replyTo: HELP_TO,
       subject: "We got your message",
-      html: confirmationHtml(name),
-      text: confirmationText(name),
+      // Fixed copy only: nothing the sender typed, so this email can't carry their spam (H7).
+      html: confirmationHtml(),
+      text: confirmationText(),
     })
     .catch((err) => console.error("[help] confirmation email failed", err));
 
   return NextResponse.json({ ok: true }, { status: 201 });
 }
 
-function confirmationHtml(name: string) {
+function confirmationHtml() {
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -125,7 +174,7 @@ function confirmationHtml(name: string) {
             <tr>
               <td style="background:#ffffff;border:1px solid rgba(0,0,0,0.08);border-radius:20px;padding:40px;">
                 <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-0.02em;color:#0a0a0a;">
-                  Thanks, ${escapeHtml(name)}.
+                  Thanks for reaching out.
                 </h1>
                 <p style="margin:0;font-size:15px;line-height:1.6;color:#5c5c5c;">
                   We got your message and someone from our team will reply to
@@ -148,9 +197,9 @@ function confirmationHtml(name: string) {
 </html>`;
 }
 
-function confirmationText(name: string) {
+function confirmationText() {
   return [
-    `Thanks, ${name}.`,
+    "Thanks for reaching out.",
     "",
     "We got your message and someone from our team will reply to this email address shortly.",
   ].join("\n");
